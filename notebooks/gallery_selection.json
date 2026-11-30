@@ -1,0 +1,194 @@
+{
+  "fp": [
+    {
+      "image_id": "Norway-002_Norway_001722",
+      "file_name": "Norway-002_Norway_001722.jpg",
+      "prediction_index": 1,
+      "predicted_class": "D10",
+      "confidence": 0.40157,
+      "type": "Duplicate",
+      "reference_index": 3,
+      "reference_iou": 0.7714625268251367,
+      "reference_class": "D10"
+    },
+    {
+      "image_id": "Norway-002_Norway_006781",
+      "file_name": "Norway-002_Norway_006781.jpg",
+      "prediction_index": 1,
+      "predicted_class": "D00",
+      "confidence": 0.28415,
+      "type": "Duplicate",
+      "reference_index": 0,
+      "reference_iou": 0.6445849610701858,
+      "reference_class": "D00"
+    },
+    {
+      "image_id": "Norway-002_Norway_005131",
+      "file_name": "Norway-002_Norway_005131.jpg",
+      "prediction_index": 1,
+      "predicted_class": "D40",
+      "confidence": 0.26419,
+      "type": "Duplicate",
+      "reference_index": 0,
+      "reference_iou": 0.5761286750526862,
+      "reference_class": "D40"
+    },
+    {
+      "image_id": "Norway-002_Norway_006311",
+      "file_name": "Norway-002_Norway_006311.jpg",
+      "prediction_index": 1,
+      "predicted_class": "D00",
+      "confidence": 0.69501,
+      "type": "Class",
+      "reference_index": 0,
+      "reference_iou": 0.758020317194459,
+      "reference_class": "D20"
+    },
+    {
+      "image_id": "Norway-002_Norway_004729",
+      "file_name": "Norway-002_Norway_004729.jpg",
+      "prediction_index": 0,
+      "predicted_class": "D20",
+      "confidence": 0.64019,
+      "type": "Class",
+      "reference_index": 9,
+      "reference_iou": 0.5816349705568747,
+      "reference_class": "D00"
+    },
+    {
+      "image_id": "Norway-002_Norway_007638",
+      "file_name": "Norway-002_Norway_007638.jpg",
+      "prediction_index": 0,
+      "predicted_class": "D00",
+      "confidence": 0.62388,
+      "type": "Class",
+      "reference_index": 0,
+      "reference_iou": 0.744899898050483,
+      "reference_class": "D40"
+    },
+    {
+      "image_id": "Norway-002_Norway_004385",
+      "file_name": "Norway-002_Norway_004385.jpg",
+      "prediction_index": 0,
+      "predicted_class": "D00",
+      "confidence": 0.7651,
+      "type": "Localisation",
+      "reference_index": 0,
+      "reference_iou": 0.35281896073987123,
+      "reference_class": "D00"
+    },
+    {
+      "image_id": "Norway-002_Norway_005542",
+      "file_name": "Norway-002_Norway_005542.jpg",
+      "prediction_index": 0,
+      "predicted_class": "D00",
+      "confidence": 0.72595,
+      "type": "Localisation",
+      "reference_index": 0,
+      "reference_iou": 0.17095167834325734,
+      "reference_class": "D00"
+    },
+    {
+      "image_id": "Norway-002_Norway_005816",
+      "file_name": "Norway-002_Norway_005816.jpg",
+      "prediction_index": 0,
+      "predicted_class": "D00",
+      "confidence": 0.72134,
+      "type": "Localisation",
+      "reference_index": 2,
+      "reference_iou": 0.1966218608994885,
+      "reference_class": "D00"
+    },
+    {
+      "image_id": "Norway-002_Norway_006278",
+      "file_name": "Norway-002_Norway_006278.jpg",
+      "prediction_index": 0,
+      "predicted_class": "D00",
+      "confidence": 0.70595,
+      "type": "Background",
+      "reference_index": 0,
+      "reference_iou": 0.08592141926148124,
+      "reference_class": "D00"
+    },
+    {
+      "image_id": "Norway-002_Norway_007257",
+      "file_name": "Norway-002_Norway_007257.jpg",
+      "prediction_index": 0,
+      "predicted_class": "D00",
+      "confidence": 0.69401,
+      "type": "Background",
+      "reference_index": -1,
+      "reference_iou": 0.0,
+      "reference_class": ""
+    },
+    {
+      "image_id": "Norway-002_Norway_005438",
+      "file_name": "Norway-002_Norway_005438.jpg",
+      "prediction_index": 0,
+      "predicted_class": "D20",
+      "confidence": 0.6711,
+      "type": "Background",
+      "reference_index": 12,
+      "reference_iou": 0.0822131251740873,
+      "reference_class": "D00"
+    }
+  ],
+  "fn": [
+    {
+      "image_id": "Norway-002_Norway_007504",
+      "file_name": "Norway-002_Norway_007504.jpg",
+      "reference_index": 4,
+      "class": "D00",
+      "size_bin": 0
+    },
+    {
+      "image_id": "Norway-002_Norway_001261",
+      "file_name": "Norway-002_Norway_001261.jpg",
+      "reference_index": 7,
+      "class": "D00",
+      "size_bin": 0
+    },
+    {
+      "image_id": "Norway-002_Norway_000447",
+      "file_name": "Norway-002_Norway_000447.jpg",
+      "reference_index": 4,
+      "class": "D10",
+      "size_bin": 0
+    },
+    {
+      "image_id": "Norway-002_Norway_003823",
+      "file_name": "Norway-002_Norway_003823.jpg",
+      "reference_index": 1,
+      "class": "D10",
+      "size_bin": 0
+    },
+    {
+      "image_id": "Norway-002_Norway_003699",
+      "file_name": "Norway-002_Norway_003699.jpg",
+      "reference_index": 11,
+      "class": "D20",
+      "size_bin": 1
+    },
+    {
+      "image_id": "Norway-002_Norway_003546",
+      "file_name": "Norway-002_Norway_003546.jpg",
+      "reference_index": 0,
+      "class": "D20",
+      "size_bin": 1
+    },
+    {
+      "image_id": "Norway-002_Norway_001429",
+      "file_name": "Norway-002_Norway_001429.jpg",
+      "reference_index": 1,
+      "class": "D40",
+      "size_bin": 0
+    },
+    {
+      "image_id": "Norway-002_Norway_007787",
+      "file_name": "Norway-002_Norway_007787.jpg",
+      "reference_index": 4,
+      "class": "D40",
+      "size_bin": 0
+    }
+  ]
+}

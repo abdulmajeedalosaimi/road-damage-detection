@@ -1,0 +1,12 @@
+Part 5: Norway error analysis
+The saved Part 4 run used confidence 0.001, NMS IoU 0.50, square 640 px input and max_det 300.
+Same-class one-to-one matching at IoU >= 0.50 produced 3,635 TP, 137,324 FP and 7,594 FN on 8,161 images.
+Each FP received exactly one category, using the documented ordered overlap rules.
+Duplicate: 1,045 (0.76% of all FP).
+Class: 3,039 (2.21% of all FP).
+Localisation: 25,670 (18.69% of all FP).
+Background: 107,570 (78.33% of all FP).
+Localisation includes combined class and localisation errors. Background means IoU < 0.10 with every reference box.
+The very low validation-selected confidence retained many false positives. The annotation-based categories do not establish their visual cause.
+Galleries show highest-confidence FP examples and seeded per-class FN samples. The examples require visual review.
+The next validation experiment can examine class-specific thresholds or a stronger detector to improve pothole precision at a stated recall target.

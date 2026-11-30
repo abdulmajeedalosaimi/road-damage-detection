@@ -1,0 +1,29 @@
+{
+  "split": "Norway independent test; post-Phase-2 analysis",
+  "images": 8161,
+  "reference_boxes": 11229,
+  "confidence": 0.001,
+  "nms_iou": 0.5,
+  "matching_iou": 0.5,
+  "imgsz": 640,
+  "rect": false,
+  "max_det": 300,
+  "checkpoint_sha256": "e034ca9b5610017d20b22e9014d99439ea3f98117d783faf09113c82a3d9098a",
+  "source_matches_sha256": "b693423d18232efe79199a3eb94c3bd7e4d6cbe4b75b601f5dd3a5a7c4f2fac2",
+  "taxonomy_priority": [
+    "Duplicate",
+    "Class",
+    "Localisation",
+    "Background"
+  ],
+  "duplicate": "same-class IoU >= 0.50 with a reference already matched by a TP",
+  "class": "other-class IoU >= 0.50, after duplicate assignment",
+  "localisation": "maximum IoU with any reference >= 0.10 and < 0.50; includes combined class/localisation errors",
+  "background": "maximum IoU with any reference < 0.10, or no reference objects",
+  "fp_share_denominator": 137324,
+  "false_negatives": 7594,
+  "gallery_fp_selection": "top three by confidence per type, distinct image IDs",
+  "gallery_fn_selection": "up to two misses per class; random seed 42",
+  "visual_review_status": "Pending review of generated figures",
+  "limitation": "Geometric categorisation relative to reference annotations; unannotated damage may be assigned background."
+}
