@@ -1,0 +1,4 @@
+status,frames,percent_of_50,train,val,test
+No obvious mismatch,29,58,17,7,5
+Boundary/extent concern,6,12,4,1,1
+Uncertain from this frame,15,30,9,2,4

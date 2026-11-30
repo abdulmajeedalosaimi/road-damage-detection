@@ -1,0 +1,16 @@
+{
+  "m4.tex": true,
+  "main.tex": true,
+  "figures\\m4-czech-labels.jpg": true,
+  "figures\\m4-czech-pred.jpg": true,
+  "figures\\m4-learning.png": true,
+  "figures\\m4-pr.png": true,
+  "figures\\m4-threshold-sweep.pdf": true,
+  "figures\\m8_backend_latency.pdf": true,
+  "figures\\placeholder.png": true,
+  "figures\\m5\\sam_0058.png": true,
+  "figures\\m5\\sam_0528.png": true,
+  "figures\\m5\\sam_comparison_gallery.png": true,
+  "figures\\m5\\test_qualitative_gallery.png": true,
+  "figures\\m5\\training_component_curves.png": true
+}

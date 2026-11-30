@@ -1,0 +1,5 @@
+pattern,frames,percent_of_44,distinct_videos
+Excess foreground dominates,35,79.55,13
+Missed foreground dominates,3,6.82,2
+Mixed excess and missed foreground,4,9.09,1
+No foreground overlap,2,4.55,2

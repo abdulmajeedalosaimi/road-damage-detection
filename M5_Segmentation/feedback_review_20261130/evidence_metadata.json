@@ -1,0 +1,20 @@
+{
+  "seed": 20261130,
+  "reference_sample": 50,
+  "sample_design": "30 train, 10 validation, 10 test videos selected without replacement; one random protocol frame per video; selection independent of performance",
+  "failure_frames": 44,
+  "failure_rule": "All saved test frames with foreground IoU < 0.5",
+  "confidence": 0.05,
+  "nms_iou": 0.7,
+  "resolution": [
+    640,
+    640
+  ],
+  "new_inference": false,
+  "source_archive_sha256": "34a98a297f2e29c646cbdada37d820d2c8648e2ed5d15a28f72744d365fe9522",
+  "cached_predictions_verified_against_saved_tp_fp_fn": 44,
+  "opencv_version": "5.0.0",
+  "image_fingerprint_matches": 93,
+  "mask_fingerprint_matches": 93,
+  "unique_frames": 93
+}

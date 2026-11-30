@@ -1,0 +1,262 @@
+% M5 contribution only: Abdulrahman Alsalmi, 225493.
+% Numbers and plots come from the executed 2026-11-05 M5 submission.
+\clearpage
+\section{Segmentation (M5)\pts{15}{12}}
+\label{sec:m5}
+\begingroup
+\captionsetup{font=small}
+
+\textbf{Task.} We identify pothole pixels and estimate their share of an image. The source labels are binary semantic masks: pothole and background. We fine-tune the instance-segmentation model YOLO11n-seg, then combine its predicted masks for semantic overlap and image-area measurements. For mask AP, each connected reference region is treated as an instance. These derived regions are not native physical-pothole identities.
+
+This section reports the standalone M5 benchmark on pothole-video frames. Detector-gated crops, full road-image mapping and service measurements belong to M8; the M5 scores below do not measure that complete pipeline. The \href{https://github.com/abdulmajeedalosaimi/road-damage-detection/tree/07b1374140e67cbed88b7f61516ee9c5bd75e55c/M5_Segmentation}{executed notebook and evidence} are fixed at commit \texttt{07b1374}. The \href{https://wandb.ai/alharby6626-a/rdd2022-road-damage/runs/65y07alg}{original experiment} and \href{https://wandb.ai/alharby6626-a/rdd2022-road-damage/runs/1bbce280}{laboratory supplement} are recorded in W\&B. The \href{https://github.com/abdulmajeedalosaimi/road-damage-detection/tree/feature/m5-segmentation/M5_Segmentation/feedback_review_20261130}{30 November feedback evidence} adds the reference audit and complete failure census; it preserves the original checkpoint, test masks and headline metrics.
+
+\subsection{Ground-truth masks and data checks}
+
+We used the \href{https://data.mendeley.com/datasets/5bwfg4v4cd/3}{Pothole Videos Dataset, version 3}, by Ihsan, Harjoko and Amrizal (CC BY 4.0). It supplies paired RGB and mask videos. All frames from a clip remain in its published split. Each video contains 48 decoded frames; our fixed benchmark samples 12 indices: 0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43 and 47.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{@{}Y r r r@{}}
+\toprule
+Split & Video pairs & Sampled frames & Derived regions \\
+\midrule
+Training & 372 & 4,464 & 5,028 \\
+Validation & 124 & 1,488 & 1,610 \\
+Test & 123 & 1,476 & 1,533 \\
+\bottomrule
+\end{tabularx}
+\caption{Fixed M5 splits. Region counts use 8-connected foreground at $640\times640$; no minimum-area filter. The source has one foreground class and no crowd or native instance IDs.}
+\end{table}
+
+The training regions comprise 41 small, 853 medium and 4,134 large regions, using area boundaries of $32^2$ and $96^2$ pixels at the evaluation resolution. These are region counts, not counts of unique physical potholes. Reference foreground is grayscale $>127$. We resize RGB with area interpolation and binary masks with nearest-neighbour interpolation to $640\times640$. All other pixels are background; there is no ignored or unlabelled class.
+
+\textbf{Automatic checks.} All 619 RGB/mask pairs matched. All 1,238 files passed integrity checks; all 29,712 RGB and 29,712 mask frames decoded without recorded technical issues. No empty/full reference-mask frames, shared video IDs or identical encoded RGB files across splits were found. A representative-frame similarity screen was also saved. These checks do not prove that every physical pothole or location is unique across splits.
+
+Training uses YOLO polygons derived from the masks, while final evaluation uses the preserved binary reference rasters. Across 7,428 sampled frames, the minimum polygon-to-reference IoU was 0.999956 and none fell below 0.95. External contours can still lose holes or tiny components. The original videos and reference annotations were not corrected, replaced or rejected.
+
+\textbf{Visual review and SAM.} Abdulrahman Alsalmi reviewed six training frames (frame 24 from videos 0528, 0058, 0013, 0221, 0206 and 0155), comparing RGB, the reference and a SAM-b proposal prompted with a reference-derived box. Two proposals were acceptable, three needed refinement and one was rejected. All six original reference masks were retained; no proposed edit was applied. This was a documented assisted-annotation exercise, not an exhaustive label audit or an automatic test result.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/m5/sam_0528.png}\\[4pt]
+\includegraphics[width=\linewidth]{figures/m5/sam_0058.png}
+\caption{Training videos 0528 and 0058, frame 24, at $640\times640$. Columns show RGB, reference mask, SAM proposal and proposal overlay (green). Reference foreground uses grayscale $>127$; prompts are reference-derived boxes, with no detection-confidence or NMS threshold. The reviews noted noisy extra pixels (top) and missed edges/gaps (bottom). Overlap values describe agreement with the reference, not held-out model performance.}
+\label{fig:m5-mask-review}
+\end{figure}
+
+
+\textbf{Expanded reference-mask audit (30 November 2026).} To address Part 7 feedback, we inspected 50 original reference masks from 50 different videos: 30 training, 10 validation and 10 test. Python's \texttt{random.Random(20261130)} selected videos without replacement and one random protocol frame per video, independently of prediction quality. We compared RGB, reference masks and contour overlays at $640\times640$, with closer inspection of selected uncertain examples. This was a retrospective \emph{Codex AI-assisted visual review}, not an independent expert annotation adjudication; the per-frame records identify the reviewer. It is separate from the six SAM-proposal judgments above.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{@{}Y r r r r@{}}
+\toprule
+Reference-review outcome & Train & Val. & Test & Total \\
+\midrule
+No obvious mismatch & 17 & 7 & 5 & 29 \\
+Boundary/extent concern & 4 & 1 & 1 & 6 \\
+Uncertain from this frame & 9 & 2 & 4 & 15 \\
+\midrule
+Total & 30 & 10 & 10 & 50 \\
+\bottomrule
+\end{tabularx}
+\caption{Random reference-mask audit at $640\times640$, foreground grayscale $>127$ then nearest-neighbour resizing. No prediction-confidence or NMS threshold applies to reference judgments. ``No obvious mismatch'' is not pixel-perfect certification; concerns and uncertainty are not confirmed annotation errors.}
+\label{tab:m5-reference-audit}
+\end{table}
+
+The six boundary concerns are R08, R13, R16, R30, R36 and R42. For example, train 0256/frame 9 covers only a small portion of the left visible depression. Other examples have weak boundaries, shadows or ambiguity between a wet halo and the cavity. All 50 judgments and observations are recorded in \texttt{reference\_mask\_review\_50.csv}. All original masks were retained. The 6 concerns and 15 uncertain cases are flagged for independent review using neighbouring frames and an explicit cavity-versus-rim convention. These are sample-level triage counts, not a dataset-wide annotation error rate or corrected-label performance estimate.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.88\linewidth,height=.68\textheight,keepaspectratio]{figures/m5/feedback_reference_audit.png}
+\caption{Three cases from the 50-frame reference audit: R14 (train 0240/frame 17, no obvious mismatch), R16 (train 0256/frame 9, extent concern), and R25 (train 0528/frame 17, uncertain boundary). Original RGB, magenta reference contour, and binary reference at $640\times640$. Reference foreground: grayscale $>127$; no model threshold or NMS applies. The full R01--R50 gallery is in the feedback appendix.}
+\end{figure}
+
+\subsection{Model, fine-tuning and baseline}
+
+We adapted pretrained \texttt{yolo11n-seg.pt} to one pothole class and trained for 30 epochs on a Tesla T4. The setup used input $640\times640$, batch 8, seed 42, AdamW, initial learning rate 0.001 and weight decay 0.0005. The recorded environment was Python 3.13.16, PyTorch 2.11.0+cu130, Ultralytics 8.4.197 and pycocotools 2.0.10. Deterministic mode was requested; only one training seed was run.
+
+The YOLO objective combines box regression, class, distribution-focal and segmentation losses. Augmentation used rotations up to $10^\circ$, translation 0.1, scale 0.2, horizontal-flip probability 0.5 and HSV variation (0.015, 0.4, 0.3). Vertical flips, mosaic and mixup were disabled. These settings vary appearance and viewpoint while preserving image--mask alignment.
+
+\textbf{Checkpoint selection.} We retained \texttt{best.pt} using Ultralytics validation fitness: box plus mask mAP50--95 in the pinned version. The largest recorded fitness occurred at epoch 30. Those internal AP values use polygon targets and are distinct from the final raster-reference results. Training losses declined while internal validation AP rose and levelled off (Figure~\ref{fig:m5-training}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/m5/training_component_curves.png}
+\caption{Original 30-epoch training history: smoothed training losses (EMA 0.1) and validation box/mask AP against polygon labels. Input $640\times640$, validation NMS IoU 0.70, training-validator maximum 300 detections. The saved training configuration leaves the validation confidence floor at the library default (\texttt{conf: null}); no numerical value is inferred. These curves are not the final raster-reference AP evaluation.}
+\label{fig:m5-training}
+\end{figure}
+
+\textbf{What fine-tuning adds.} The original initial checkpoint was not saved. We therefore reconstructed a one-class initialization from the recorded pretrained source and seed, and compared it with the fixed trained checkpoint on the same 100 predetermined validation frames: frame 26 from 100 different videos. This retrospective control is not proof of the exact original initial weights. Shared pretrained weights were transferred and the pothole classifier was adapted. The baseline received no pothole fine-tuning; the selected model received the 30-epoch training above.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{@{}Y r r r@{}}
+\toprule
+Same 100 validation frames & Pothole epochs & Box mAP50--95 & Mask mAP50--95 \\
+\midrule
+Reconstructed initialization & 0 & 0.0034 & 0.0020 \\
+Fine-tuned checkpoint & 30 & 0.6720 & 0.6647 \\
+\bottomrule
+\end{tabularx}
+\caption{Validation-only retrospective baseline comparison, $640\times640$, confidence floor 0.001, NMS IoU 0.70 and at most 100 predictions/image. IoU matching thresholds span 0.50:0.05:0.95. No baseline semantic Dice/IoU values were measured.}
+\end{table}
+
+Fine-tuning substantially improved pothole AP on this matched subset. The control was added after the original benchmark, so it supports interpretation of the fixed model; it did not retrospectively select or replace it.
+
+\subsection{Thresholds and post-processing}
+
+We selected detection confidence by the highest validation mean foreground Dice over ten values, breaking ties toward the higher confidence. The selected value was 0.05. NMS IoU 0.70 and the 100-prediction cap were fixed, not tuned. The predictor's binary masks are read at $>0.5$ and unioned for semantic metrics and area; no morphological cleanup or minimum-area filtering is applied. The mask-reading rule is separate from the $>127$ threshold used to decode reference videos.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{@{}Y r r@{}}
+\toprule
+Confidence & Validation foreground Dice & Area MAE (percentage points) \\
+\midrule
+\textbf{0.05 (selected)} & \textbf{0.8855} & \textbf{2.936} \\
+0.10 & 0.8830 & 2.956 \\
+0.20 & 0.8827 & 2.919 \\
+0.30 & 0.8788 & 3.012 \\
+0.40 & 0.8772 & 3.034 \\
+0.50 & 0.8758 & 3.041 \\
+0.60 & 0.8740 & 3.032 \\
+0.70 & 0.8673 & 3.159 \\
+0.80 & 0.8450 & 3.405 \\
+0.90 & 0.6899 & 5.054 \\
+\bottomrule
+\end{tabularx}
+\caption{Threshold sweep on all 1,488 sampled validation frames at $640\times640$ and NMS IoU 0.70. Dice, rather than area MAE, determined the operating point.}
+\end{table}
+
+AP instead uses a low confidence floor of 0.001 to measure the precision--recall curve. The checkpoint fingerprint and selected confidence were locked before the original test evaluation. A later supplementary object-F1 diagnostic preferred confidence 0.60, but the operating confidence remained 0.05. No test threshold sweep or test-driven model change was made.
+
+\subsection{Validation and held-out test results}
+
+For each frame we compute foreground IoU and background IoU, average the two, then average across frames to obtain mean IoU. Reported Dice is the mean \emph{foreground} Dice over frames, not an average over both classes. Every video contributes 12 frames. Mask AP uses COCO evaluation at IoU 0.50:0.05:0.95 against 8-connected reference regions, with no area filter and \texttt{iscrowd=0}. This derived-region benchmark should not be presented as a dataset with native instance identities.
+
+\begin{table}[H]
+\centering
+{\small
+\begin{tabularx}{\linewidth}{@{}Y r r r r r@{}}
+\toprule
+Selected model split & Frames & Mask mAP50--95 & Mean IoU & FG Dice & Area MAE (pp) \\
+\midrule
+Validation & 1,488 & 0.6649 & 0.8824 & 0.8855 & 2.936 \\
+Test & 1,476 & 0.6856 & 0.9010 & 0.9041 & 1.844 \\
+\bottomrule
+\end{tabularx}}
+\caption{Final raster-reference evaluation at $640\times640$. AP: confidence floor 0.001; overlap and area: confidence 0.05. Both use NMS IoU 0.70 and at most 100 predictions/image. These are sampled-frame results, not evaluation of all source video frames.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{@{}Y r r r@{}}
+\toprule
+Test class & Mean IoU & Mean Dice & Mask mAP50--95 \\
+\midrule
+Pothole & 0.8367 & 0.9041 & 0.6856 \\
+Background & 0.9653 & 0.9820 & Not applicable \\
+\bottomrule
+\end{tabularx}
+\caption{Class-specific test overlap at confidence 0.05, NMS IoU 0.70 and $640\times640$. Background Dice is calculated from the saved per-frame confusion counts. Background is not an instance category, so it has no mask AP.}
+\end{table}
+
+Test mask AP50 was 0.9488 and AP75 was 0.7670. The supplementary fixed-model evaluation recorded box mAP50--95 of 0.7190. At the unchanged operating confidence, one-to-one class-aware mask matching at IoU $\geq0.50$ gave test object precision 0.8552, recall 0.9628 and F1 0.9058. These object metrics are distinct from pixel Dice. The supplementary pass occurred after the original test evaluation and added reporting only; the original checkpoint, threshold and headline results were unchanged.
+
+\textbf{Application measure.} We compute $100\,|\text{foreground union}|/|\text{image}|$. Predicted versus reference area percentages gave test MAE 1.844 percentage points, RMSE 2.745 points and signed bias $+0.759$ points. Overlapping masks are counted once. This is an image-area proxy, not physical road-surface area, pothole depth or a validated engineering severity category. For a cropped input, its denominator is the crop area.
+
+\subsection{Error analysis}
+
+The original gallery illustrated selected cases. To address Part 11 feedback, we inspected \emph{all} 44 of 1,476 test frames with foreground IoU below 0.50 (2.98\%), spanning 16 of 123 videos. The source frames were restored from the original archive and the saved prediction masks were decoded. All 44 TP/FP/FN counts exactly matched the saved evaluation. No inference was rerun.
+
+\textbf{Explicit counting rule.} TP, FP and FN refer to foreground pixels relative to the supplied reference. Apply these mutually exclusive rules in order: (1) TP$=0$: no overlap; (2) otherwise FP$\geq2$FN: excess foreground dominates; (3) otherwise FN$\geq2$FP: missed foreground dominates; (4) otherwise: mixed excess and missed foreground. The factor-of-two rule is a declared retrospective diagnostic convention, not a model-selection threshold. Every case also has a recorded visual observation.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{@{}Y r r r@{}}
+\toprule
+Descriptive failure pattern & Frames & Share of 44 & Videos \\
+\midrule
+Excess foreground dominates & 35 & 79.55\% & 13 \\
+Missed foreground dominates & 3 & 6.82\% & 2 \\
+Mixed excess and missed foreground & 4 & 9.09\% & 1 \\
+No foreground overlap & 2 & 4.55\% & 2 \\
+\bottomrule
+\end{tabularx}
+\caption{Complete 44-frame low-IoU census, test split, $640\times640$, confidence 0.05, NMS IoU 0.70. Frame counts sum to 44. Video counts overlap across categories; there are 16 videos overall. Percentages may differ from 100\% after rounding. These describe errors, not their causes.}
+\label{tab:m5-failure-census}
+\end{table}
+
+Video 0618 contributes 12 cases (27.27\% of the 44), all with excess foreground. Therefore 44 frames do not represent 44 independent potholes or scenes. The complete F01--F44 gallery, \nolinkurl{failure_review_all_44.csv}, and per-video tally are supplied in the feedback appendix. Typical observations are expansion beyond reference boundaries, extra detached regions, missed portions and spatial displacement. Codex AI-assisted visual inspection supports these descriptions; no independent expert review is claimed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.90\linewidth,height=.72\textheight,keepaspectratio]{figures/m5/feedback_failure_patterns.png}
+\caption{One example per counted pattern: test 0285/frame 43 (excess), 0292/frame 4 (missed), 0488/frame 34 (mixed), and 0188/frame 0 (no overlap). Original RGB, magenta reference contour, and error map (green TP, red FP, blue FN). $640\times640$, confidence 0.05, NMS IoU 0.70; original reference threshold $>127$. These illustrative cases supplement the full 44-frame census.}
+\end{figure}
+
+\textbf{Failure and alignment check: video 0488.} In frames 30, 34, 38, 43 and 47, the visible cavity and prediction lie increasingly above the reference contour. Frame 47 has no overlapping foreground pixels (TP$=0$). It has 39,069 extra predicted pixels and 34,601 missed reference pixels. Foreground IoU and Dice are zero. Yet true and predicted area shares are 8.45\% and 9.54\%, only $+1.09$ percentage points apart. Area error alone therefore hides the spatial mismatch. The reference being below the apparent cavity raises an annotation/alignment concern, whose cause remains unconfirmed. This case stays in the original benchmark and census; no test label was edited or excluded.
+
+\textbf{Observations versus causes.} Excess predicted foreground relative to the provided masks is the most frequent pattern under our stated rule. Water, dark patches, texture and low contrast are visible conditions, but their causal effects were not isolated. No controlled lighting, resolution or label-correction experiment was run. A future study should adjudicate flagged annotations first, then test one training change on validation and reserve a separate final test evaluation. No performance improvement is claimed from this reporting revision.
+
+\begin{figure}[p]
+\centering
+\begin{minipage}{.87\linewidth}
+\centering
+{\small\begin{tabularx}{\linewidth}{@{}*{4}{>{\centering\arraybackslash}X}@{}}
+RGB & Reference & Prediction & Error overlay
+\end{tabularx}}\\[2pt]
+% Crop only the overlapping original title strip; every image pixel remains.
+\includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio,trim=0 0 0 28.8bp,clip]{figures/m5/test_qualitative_gallery.png}
+\end{minipage}
+\caption{Test predictions at $640\times640$, confidence 0.05, NMS IoU 0.70 and maximum 100 predictions/image. Four low-IoU videos and two high-IoU videos are shown; the top row is video 0488, frame 47. Error overlay: green is true positive, red false positive, and blue false negative. Reference masks use grayscale $>127$. Selection is illustrative, not representative sampling.}
+\label{fig:m5-test-gallery}
+\end{figure}
+
+\clearpage
+\subsection{SAM comparison and laboratory adaptation}
+
+We adapted the Day 6 instance-segmentation exercises to potholes and YOLO11n-seg. The notebook records training-region statistics, polygon simplification, manual column-major RLE checked against pycocotools, transferred/adapted weights, COCO prediction formatting, a reconstructed initialization control, training curves, box/mask AP by size, threshold diagnostics and SAM comparisons. Manual mask AP50 on the 100-frame subset was 0.925057, agreeing with COCOeval.
+
+A synthetic empty-mask control kept the same detector boxes: box AP stayed at 0.6720 while mask AP became 0. This checks the metric implementation; it is not a second trained model. The lab's Mask R-CNN stalled-head training experiment and its isolated BCE $\ln(2)$ diagnostic were not reproduced verbatim for YOLO. These architecture-specific substitutions are documented in the \href{https://github.com/abdulmajeedalosaimi/road-damage-detection/blob/07b1374140e67cbed88b7f61516ee9c5bd75e55c/M5_Segmentation/lab_extension/lab_alignment.csv}{laboratory mapping}.
+
+\textbf{Point versus box prompts.} On one validation example, a point prompt produced three candidate masks with reference IoUs 0.3063, 0.4360 and 0.9190; a reference-box prompt gave 0.9212. Since annotation information supplies the prompt, this exercise does not measure automatic detection.
+
+\textbf{Predicted-box comparison.} On the same 100 fixed validation frames, we supplied SAM-b with YOLO's predicted boxes retained at confidence 0.05. Both methods kept identical detection counts, classes and scores. Only masks changed. This is a conditional mask comparison, separate from headline AP computed at confidence floor 0.001.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{@{}Y r r r@{}}
+\toprule
+Same retained detections & Mask mAP50--95 & AP50 & AP75 \\
+\midrule
+YOLO11n-seg masks & 0.6586 & 0.9121 & 0.7741 \\
+SAM-b masks from those boxes & 0.3535 & 0.7688 & 0.2946 \\
+\bottomrule
+\end{tabularx}
+\caption{Conditional comparison on 100 validation frames, $640\times640$, retained confidence 0.05 and detector NMS IoU 0.70. Prompts are predicted boxes; no reference boxes are supplied. AP matching uses IoU 0.50:0.05:0.95.}
+\end{table}
+
+Among 11 paired medium regions, median IoU was 0.8105 for YOLO and 0.7791 for SAM. For 94 paired large regions, the values were 0.8893 and 0.7371, respectively. SAM had higher IoU in 18.2\% of medium and 8.5\% of large cases. There were no matched small regions, so no small-region paired conclusion is supported. SAM inherits missed objects and false detections from its prompts and did not improve this benchmark.
+
+YOLO has 2,857,651 parameters and SAM-b has 93,735,472. Local T4 comparison timing was 37.47 ms/image for the YOLO pipeline, with SAM adding 519.36 ms/image; their sequential sum was 556.83 ms/image. Warm-up was excluded. YOLO timing includes image loading and mask serialization; SAM timing starts after loading. These are comparative notebook timings, not HTTP latency or an end-to-end deployment benchmark.
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=.64\linewidth]{figures/m5/sam_comparison_gallery.png}
+\caption{Three predetermined validation examples from the 100-frame SAM comparison. Reference, YOLO and SAM outputs use the same $640\times640$ inputs. YOLO boxes/scores are retained at confidence 0.05 with NMS IoU 0.70; SAM receives those predicted boxes. The figure is qualitative support for the matched comparison, not a test-set model-selection exercise.}
+\end{figure}
+
+\subsection{Handoff, obstacles and limitations}
+
+The handoff contains \texttt{best.pt}, \texttt{inference\_config.json}, \texttt{m5\_inference.py}, the recorded environment, manifests, metrics and review evidence. The \href{https://github.com/abdulmajeedalosaimi/road-damage-detection/blob/07b1374140e67cbed88b7f61516ee9c5bd75e55c/M5_Segmentation/HANDOFF.md}{inference contract} maps M5 class 0 to M4 class 3 (D40), returns a boolean union mask at the supplied image's resolution, and supplies instance masks, confidence and area percentage. Inference uses no reference mask or SAM prompt. Checkpoint SHA-256:\\
+{\small\nolinkurl{5fb5f6925489060792d160f4a04bc3620c0b59a5de5aba013f2e6f5523254d44}}
+
+\textbf{Obstacles addressed.} An initial archive-path parsing error was corrected and the pairing audit then passed with 619 pairs. Colab GPU usage limits interrupted the extra comparisons; they resumed after GPU access was restored. W\&B initialization and upload timeouts were handled with saved local outputs and a separate upload step with progress reporting. The original and supplementary run records are saved. These fixes did not require changing the selected model or test results.
+
+\textbf{Limits and next work.} Results come from one seed and sampled, temporally correlated frames. Video-level splitting does not establish independence by location or pothole identity. Compressed masks, resized boundaries and derived instance IDs limit annotation precision. The top-down pothole-video domain differs from vehicle-mounted road imagery, so performance on detector-generated road crops needs separate validation. The original SAM exercise covers six frames; the new reference audit covers 50 distinct videos and is retrospective, AI-assisted visual triage with unresolved boundary cases. The baseline initialization was reconstructed retrospectively. Future work could review ambiguous training boundaries, test higher resolution and add diverse training examples, selecting any changes on validation only. Service integration, ONNX parity and deployment acceptance remain in the M8 workstream.
+
+\clearpage
+\endgroup

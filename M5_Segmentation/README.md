@@ -10,6 +10,14 @@ estimates the fraction of the input image covered by potholes. The additional
 instance-segmentation laboratory analyses are adapted to this project and are
 documented separately from the original evaluation.
 
+## Feedback revision (30 November 2026)
+
+Sections 30-32 add the teacher-requested 50-frame random reference-mask review
+and a census of all 44 low-IoU test frames. See
+[the revision report](feedback_review_20261130/M5_Feedback_Revision.md).
+The records identify this as an AI-assisted visual review. The original model,
+test labels, settings and metrics remain unchanged.
+
 ## Start here
 
 - [Executed notebook](M5_Pothole_Segmentation.ipynb): code and saved outputs.
