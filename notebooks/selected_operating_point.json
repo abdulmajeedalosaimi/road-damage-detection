@@ -1,0 +1,28 @@
+{
+  "protocol_id": "d192a7a73e51c534",
+  "split": "validation",
+  "images": 7207,
+  "created_after_phase2": true,
+  "d40_recall_target": 0.5,
+  "max_achieved_d40_recall": 0.5714285714285714,
+  "status": "SELECTED",
+  "selected": {
+    "confidence": 0.001,
+    "nms_iou": 0.5,
+    "images": 7207.0,
+    "micro_tp": 6748.0,
+    "micro_fp": 200207.0,
+    "micro_fn": 2715.0,
+    "micro_precision": 0.032606122103839,
+    "micro_recall": 0.7130930994399239,
+    "micro_f1": 0.062360801781737196,
+    "d40_tp": 265.0,
+    "d40_fp": 56601.0,
+    "d40_fn": 253.0,
+    "d40_precision": 0.0046600780782893115,
+    "d40_recall": 0.5115830115830116,
+    "d40_f1": 0.009236023978809424,
+    "images_at_max_det": 2.0
+  },
+  "prediction_cap_note": "max_det=300 is an explicit deployment setting; capped images are reported."
+}

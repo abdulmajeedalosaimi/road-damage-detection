@@ -1,0 +1,67 @@
+{
+  "created_after_phase2": true,
+  "scope": "full original validation set; China Drone, China MotorBike and Czech",
+  "images": 7207,
+  "labelled_images": 4925,
+  "images_without_target_labels": 2282,
+  "source_counts": {
+    "China_Drone": 2401,
+    "China_MotorBike": 1977,
+    "Czech": 2829
+  },
+  "class_names": [
+    "D00",
+    "D10",
+    "D20",
+    "D40"
+  ],
+  "class_support": [
+    5092,
+    2758,
+    1095,
+    518
+  ],
+  "checkpoint_sha256": "e034ca9b5610017d20b22e9014d99439ea3f98117d783faf09113c82a3d9098a",
+  "validation_input_sha256": "fdf93aa9bbe92bfd7b41f9d78b58c9a5b0fa35fdf05dac50e2e3818a680d5d35",
+  "manifest_sha256": "923e6d22b73992eb57b5287dc7c9f45e6554ff555d1dfa4912ba9c1b3c35aa86",
+  "confidences": [
+    0.001,
+    0.005,
+    0.01,
+    0.02,
+    0.03,
+    0.05,
+    0.075,
+    0.1,
+    0.125,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "nms_ious": [
+    0.3,
+    0.5,
+    0.7,
+    0.9
+  ],
+  "d40_recall_target": 0.5,
+  "selection_rule": "max micro-F1 subject to D40 recall >= target",
+  "tie_break": "D40 recall desc, precision desc, confidence desc, NMS IoU asc",
+  "imgsz": 640,
+  "rect": false,
+  "batch": 16,
+  "max_det": 300,
+  "matching_iou": 0.5,
+  "matching_rule": "confidence-ordered greedy same-class best unmatched IoU >= 0.50",
+  "agnostic_nms": false,
+  "augment": false,
+  "half": false,
+  "ultralytics": "8.4.197",
+  "torch": "2.14.1+cu130",
+  "python": "3.13.16",
+  "gpu": "Tesla T4",
+  "dataset_limitation": "Images without supported labels include unsupported-only images."
+}
