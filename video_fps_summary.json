@@ -1,0 +1,30 @@
+{
+  "clip": "pothole_video/test/rgb/0494.mp4",
+  "clip_sha256": "0a3a9083e61593cc94646644684a384885641ff690787badc210f999692437c9",
+  "checkpoint_sha256": "e034ca9b5610017d20b22e9014d99439ea3f98117d783faf09113c82a3d9098a",
+  "source_width": 1080,
+  "source_height": 1080,
+  "source_fps": 23.976023976023978,
+  "frames_per_run": 48,
+  "input_resolution": [
+    640,
+    640
+  ],
+  "rect": false,
+  "batch": 1,
+  "confidence": 0.001,
+  "nms_iou": 0.5,
+  "max_det": 300,
+  "warmup_frames": 10,
+  "repetitions": 3,
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "ultralytics": "8.4.197",
+  "opencv": "4.14.0",
+  "pooled_end_to_end_fps": 14.482450216912309,
+  "mean_run_fps": 15.048036488557798,
+  "sample_std_run_fps": 3.3368394207215863,
+  "timing_scope": "Local video opening, decoding, model preprocessing, inference, NMS, drawing all retained detections, MP4 encoding and video closing.",
+  "timing_exclusions": "Package setup, Drive transfer, model loading, warm-up and exported-video verification.",
+  "limitation": "Three repeated measurements of one 48-frame, approximately two-second top-down road clip."
+}
